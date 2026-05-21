@@ -1,0 +1,50 @@
+[
+  {
+    "id": 1779157286343,
+    "waktu": "19 Mei 2026, 09.21",
+    "status": "aktif",
+    "tipe": "Tarik Tunai",
+    "layanan": "Tarik Tunai",
+    "nominal": 500000,
+    "admin": 5000,
+    "sumber": "cash",
+    "tujuan": "edc",
+    "keterangan": "Tarik Tunai Potong Luar"
+  },
+  {
+    "id": 1779157229465,
+    "waktu": "19 Mei 2026, 09.20",
+    "status": "aktif",
+    "tipe": "TopUp",
+    "layanan": "Pulsa",
+    "nominal": 6500,
+    "admin": 2000,
+    "sumber": "digital",
+    "tujuan": "cash",
+    "keterangan": "24328463284"
+  },
+  {
+    "id": 1779156983590,
+    "waktu": "19 Mei 2026, 09.16",
+    "status": "aktif",
+    "tipe": "Tarik Tunai",
+    "layanan": "Tarik Tunai",
+    "nominal": 100000,
+    "admin": 5000,
+    "sumber": "cash",
+    "tujuan": "digital",
+    "keterangan": "Tarik Tunai Potong Luar"
+  },
+  {
+    "id": 1779156914227,
+    "waktu": "19 Mei 2026, 09.15",
+    "status": "aktif",
+    "tipe": "Mutasi",
+    "layanan": "Mutasi Saldo",
+    "nominal": 100000,
+    "admin": 2000,
+    "sumber": "cash",
+    "ke": "edc",
+    "keterangan": "CASH ➔ EDC"
+  }
+]

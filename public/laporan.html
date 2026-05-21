@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riwayat - Al-Yasiny Mart</title>
+
+    <script src="tailwind.js"></script>
+    <script src="sweetalert2.all.min.js"></script>
+    <script src="jspdf.umd.min.js"></script>
+
+    <script src="jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        body {
+            background: #0f172a;
+            color: white;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .glass {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .is-batal {
+            opacity: 0.4;
+            text-decoration: line-through;
+        }
+    </style>
+</head>
+
+<body class="p-4 md:p-8">
+
+    <div class="max-w-6xl mx-auto">
+
+        <!-- HEADER -->
+        <div class="flex justify-between items-center mb-8">
+
+            <div class="flex items-center gap-4">
+
+                <a href="/"
+                   class="bg-slate-800 hover:bg-slate-700 p-2 rounded-full w-10 h-10 flex items-center justify-center transition-all">
+                    ⬅️
+                </a>
+
+                <h1 class="text-2xl font-bold">
+                    Riwayat Transaksi
+                </h1>
+
+            </div>
+
+        </div>
+        <!-- SUMMARY -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+
+    <!-- TOTAL TRANSAKSI -->
+    <div class="glass p-4 rounded-2xl">
+
+        <div class="text-slate-400 text-xs uppercase">
+            Total Transaksi
+        </div>
+
+        <div id="total-transaksi"
+            class="text-2xl font-black mt-2">
+
+            0
+
+        </div>
+
+    </div>
+
+    <!-- TOTAL NOMINAL -->
+    <div class="glass p-4 rounded-2xl">
+
+        <div class="text-slate-400 text-xs uppercase">
+            Total Nominal
+        </div>
+
+        <div id="total-nominal"
+            class="text-2xl font-black mt-2">
+
+            Rp 0
+
+        </div>
+
+    </div>
+
+    <!-- TOTAL LABA -->
+    <div class="glass p-4 rounded-2xl">
+
+        <div class="text-yellow-500 text-xs uppercase">
+            Total Laba
+        </div>
+
+        <div id="total-laba"
+            class="text-2xl font-black mt-2 text-yellow-400">
+
+            Rp 0
+
+        </div>
+
+    </div>
+
+    <!-- TOTAL BATAL -->
+    <div class="glass p-4 rounded-2xl">
+
+        <div class="text-red-400 text-xs uppercase">
+            Transaksi Batal
+        </div>
+
+        <div id="total-batal"
+            class="text-2xl font-black mt-2 text-red-400">
+
+            0
+
+        </div>
+
+    </div>
+
+</div>
+    <!-- FILTER -->
+<div class="glass p-4 rounded-3xl mb-6">
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+
+        <!-- TANGGAL AWAL -->
+        <div>
+            <label class="text-xs text-slate-400 block mb-2">
+                Dari Tanggal
+            </label>
+
+            <input
+                type="date"
+                id="tanggal-awal"
+                class="w-full bg-slate-900 border border-slate-700 p-3 rounded-2xl outline-none">
+        </div>
+
+        <!-- TANGGAL AKHIR -->
+        <div>
+            <label class="text-xs text-slate-400 block mb-2">
+                Sampai Tanggal
+            </label>
+
+            <input
+                type="date"
+                id="tanggal-akhir"
+                class="w-full bg-slate-900 border border-slate-700 p-3 rounded-2xl outline-none">
+        </div>
+
+        <!-- BUTTON FILTER -->
+        <div class="flex items-end">
+            <button
+                onclick="filterTanggal()"
+                class="w-full bg-blue-600 hover:bg-blue-500 p-3 rounded-2xl font-bold">
+
+                FILTER
+            </button>
+        </div>
+
+        <!-- BUTTON RESET -->
+        <div class="flex items-end">
+            <button
+                onclick="resetFilter()"
+                class="w-full bg-slate-700 hover:bg-slate-600 p-3 rounded-2xl font-bold">
+
+                RESET
+            </button>
+        </div>
+        <!-- BUTTON CETAK -->
+<div class="flex items-end">
+    <button
+        onclick="cetakPDF()"
+        class="w-full bg-green-600 hover:bg-green-500 p-3 rounded-2xl font-bold">
+
+        CETAK PDF
+    </button>
+</div>
+
+    </div>
+
+</div>
+        <!-- CARD -->
+        <div class="glass p-6 rounded-3xl overflow-x-auto">
+
+            <table class="w-full text-left min-w-[800px]">
+
+                <thead>
+                    <tr class="text-xs text-slate-400 uppercase border-b border-slate-700">
+                        <th class="p-4">Waktu</th>
+                        <th class="p-4">Layanan</th>
+                        <th class="p-4">Tipe</th>
+                        <th class="p-4 text-right">Nominal</th>
+                        <th class="p-4 text-right text-yellow-500">Laba</th>
+                        <th class="p-4 text-center">Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tabel-history-full" class="text-sm">
+
+                    <tr>
+                        <td colspan="6" class="p-10 text-center text-slate-500">
+                            Memuat data...
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+            <!-- PAGINATION -->
+            <div
+                id="pagination-nav"
+                class="flex justify-between items-center mt-6 border-t border-slate-800 pt-6 hidden">
+
+                <button
+                    id="btn-prev"
+                    onclick="changePage(-1)"
+                    class="bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded-xl text-[10px] font-bold disabled:opacity-30 transition-all">
+
+                    ⬅️ SEBELUMNYA
+
+                </button>
+
+                <span
+                    id="page-info"
+                    class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
+
+                    Halaman 1
+
+                </span>
+
+                <button
+                    id="btn-next"
+                    onclick="changePage(1)"
+                    class="bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded-xl text-[10px] font-bold disabled:opacity-30 transition-all">
+
+                    SELANJUTNYA ➡️
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+<script>
+    const role = localStorage.getItem('role');
+
+if (role !== 'owner') {
+    window.location.href = '/';
+}
+
+
+let allHistory = [];
+let filteredHistory = [];
+let originalHistory = [];
+
+let currentPage = 1;
+
+const rowsPerPage = 10;
+
+// ========================
+// LOAD HISTORY
+// ========================
+async function loadHistoryFull() {
+
+try {
+
+    const token = localStorage.getItem('token');
+
+    const res = await fetch('/api/history', {
+        headers: {
+            Authorization: token
+        }
+    });
+
+    if (!res.ok) {
+
+        document.getElementById('tabel-history-full').innerHTML = `
+            <tr>
+                <td colspan="6" class="p-10 text-center text-red-400">
+                    Gagal memuat riwayat
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    const data = await res.json();
+
+    console.log(data);
+
+    originalHistory = data;
+
+    allHistory = data;
+    filteredHistory = data;
+
+    currentPage = 1;
+
+    renderSummary();
+    renderTable();
+
+} catch (err) {
+
+    console.error(err);
+
+    document.getElementById('tabel-history-full').innerHTML = `
+        <tr>
+            <td colspan="6" class="p-10 text-center text-red-400">
+                Terjadi kesalahan saat memuat data
+            </td>
+        </tr>
+    `;
+}
+}
+
+
+
+
+
+
+// ========================
+// RENDER TABLE
+// ========================
+
+function renderTable() {
+
+    const tabel = document.getElementById('tabel-history-full');
+
+    tabel.innerHTML = '';
+
+    if (allHistory.length === 0) {
+
+        tabel.innerHTML = `
+            <tr>
+                <td colspan="6" class="p-10 text-center text-slate-500">
+                    Belum ada transaksi
+                </td>
+            </tr>
+        `;
+
+        document
+            .getElementById('pagination-nav')
+            .classList.add('hidden');
+
+        return;
+    }
+
+    document
+        .getElementById('pagination-nav')
+        .classList.remove('hidden');
+
+    const start = (currentPage - 1) * rowsPerPage;
+    const end = start + rowsPerPage;
+
+    const paginatedData = allHistory.slice(start, end);
+
+    paginatedData.forEach(h => {
+
+        const rowClass =
+            h.status === 'batal'
+                ? 'is-batal'
+                : '';
+
+        let alurTeks = '';
+
+        if (h.tipe === 'TopUp') {
+
+            alurTeks =
+                `${(h.sumber || '?').toUpperCase()} ➔ CASH`;
+
+        } else if (h.tipe === 'Tarik Tunai') {
+
+            alurTeks =
+                `CASH ➔ ${(h.tujuan || '?').toUpperCase()}`;
+
+        } else if (h.tipe === 'Mutasi') {
+
+            alurTeks =
+                `${(h.sumber || '?').toUpperCase()} ➔ ${(h.ke || '?').toUpperCase()}`;
+        }
+
+        tabel.innerHTML += `
+            <tr class="border-b border-slate-800/50 ${rowClass} hover:bg-white/5 transition-all">
+
+                <td class="p-4">
+
+                    <div class="text-white font-medium text-xs">
+                        ${h.waktu || '-'}
+                    </div>
+
+                    <div class="text-[9px] text-blue-400 font-bold uppercase tracking-wider mt-1">
+                        ${alurTeks}
+                    </div>
+
+                </td>
+
+                <td class="p-4">
+
+                    <div class="font-bold text-blue-300">
+                        ${h.layanan || '-'}
+                    </div>
+
+                    <div class="text-[10px] text-slate-400 font-mono italic">
+                        ${h.keterangan || '-'}
+                    </div>
+
+                </td>
+
+                <td class="p-4">
+
+                    <span class="px-2 py-1 bg-slate-800 border border-slate-700 rounded text-[9px] text-slate-300 uppercase">
+                        ${h.tipe || '-'}
+                    </span>
+
+                </td>
+
+                <td class="p-4 text-right">
+
+                    <div class="font-bold text-white">
+                        Rp ${Number(h.nominal || 0).toLocaleString('id-ID')}
+                    </div>
+
+                    <div class="text-[9px] text-slate-500 uppercase">
+                        Nominal
+                    </div>
+
+                </td>
+
+                <td class="p-4 text-right">
+
+                    <div class="text-yellow-500 font-bold">
+                        Rp ${Number(h.admin || 0).toLocaleString('id-ID')}
+                    </div>
+
+                    <div class="text-[9px] text-yellow-600/50 uppercase font-bold">
+                        Laba/Admin
+                    </div>
+
+                </td>
+
+                <td class="p-4 text-center">
+
+                    ${
+                        h.status === 'batal'
+
+                        ?
+
+                        `<button disabled
+                            class="text-[10px] bg-slate-800 text-slate-500 px-3 py-1 rounded-lg">
+                            Sudah Batal
+                        </button>`
+
+                        :
+
+                        `<button
+                            onclick="batalTransaksi(${h.id})"
+                            class="text-[10px] bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/20 px-3 py-1 rounded-lg transition-all">
+
+                            Batalkan
+
+                        </button>`
+                    }
+
+                </td>
+
+            </tr>
+        `;
+    });
+
+    updatePaginationButtons();
+}
+
+function renderSummary() {
+
+let totalNominal = 0;
+let totalLaba = 0;
+let totalBatal = 0;
+
+const transaksiAktif =
+    allHistory.filter(h => h.status !== 'batal');
+
+transaksiAktif.forEach(h => {
+
+    totalNominal += Number(h.nominal || 0);
+
+    totalLaba += Number(h.admin || 0);
+
+});
+
+totalBatal =
+    allHistory.filter(h => h.status === 'batal').length;
+
+document.getElementById('total-transaksi').innerText =
+    transaksiAktif.length;
+
+document.getElementById('total-nominal').innerText =
+    'Rp ' + totalNominal.toLocaleString('id-ID');
+
+document.getElementById('total-laba').innerText =
+    'Rp ' + totalLaba.toLocaleString('id-ID');
+
+document.getElementById('total-batal').innerText =
+    totalBatal;
+}
+
+
+// ========================
+// FILTER TANGGAL
+// ========================
+
+function filterTanggal() {
+
+const awal =
+    document.getElementById('tanggal-awal').value;
+
+const akhir =
+    document.getElementById('tanggal-akhir').value;
+
+if (!awal || !akhir) {
+
+    return Swal.fire(
+        'Oops',
+        'Pilih tanggal dulu',
+        'warning'
+    );
+}
+
+const startDate = new Date(awal);
+const endDate = new Date(akhir);
+
+endDate.setHours(23,59,59,999);
+
+allHistory = originalHistory.filter(h => {
+
+    const tanggal =
+        new Date(h.id);
+
+    return tanggal >= startDate &&
+           tanggal <= endDate;
+});
+
+filteredHistory = allHistory;
+
+currentPage = 1;
+
+renderSummary();
+renderTable();
+}
+
+// ========================
+// RESET FILTER
+// ========================
+
+function resetFilter() {
+
+allHistory = originalHistory;
+filteredHistory = originalHistory;
+currentPage = 1;
+
+renderSummary();
+renderTable();
+
+document.getElementById('tanggal-awal').value = '';
+
+document.getElementById('tanggal-akhir').value = '';
+}
+
+// ========================
+// PAGINATION
+// ========================
+
+function changePage(direction) {
+
+    currentPage += direction;
+
+    renderTable();
+
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+}
+
+function updatePaginationButtons() {
+
+    const maxPage =
+        Math.ceil(allHistory.length / rowsPerPage) || 1;
+
+    if (currentPage > maxPage)
+        currentPage = maxPage;
+
+    if (currentPage < 1)
+        currentPage = 1;
+
+    document.getElementById('page-info').innerText =
+        `Halaman ${currentPage} dari ${maxPage}`;
+
+    document.getElementById('btn-prev').disabled =
+        currentPage === 1;
+
+    document.getElementById('btn-next').disabled =
+        currentPage >= maxPage;
+}
+
+// ========================
+// BATALKAN TRANSAKSI
+// ========================
+
+async function batalTransaksi(id) {
+
+    const result = await Swal.fire({
+        title: 'Batalkan transaksi?',
+        text: 'Saldo akan dikembalikan otomatis.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Batalkan',
+        cancelButtonText: 'Tidak',
+        confirmButtonColor: '#dc2626'
+    });
+
+    if (!result.isConfirmed) return;
+
+    try {
+
+        const token = localStorage.getItem('token');
+
+        const res = await fetch(`/api/history/batal/${id}`, {
+            method: 'POST',
+            headers: {
+                Authorization: token
+            }
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            throw new Error(data.message || 'Gagal');
+        }
+
+        Swal.fire({
+            icon: 'success',
+            title: 'Berhasil',
+            text: 'Transaksi berhasil dibatalkan'
+        });
+
+        loadHistoryFull();
+
+    } catch (err) {
+
+        Swal.fire({
+            icon: 'error',
+            title: 'Gagal',
+            text: err.message
+        });
+    }
+}
+
+// ========================
+// CETAK PDF
+// ========================
+
+
+// ========================
+// CETAK PDF
+// ========================
+
+function cetakPDF() {
+
+const { jsPDF } = window.jspdf;
+
+const doc = new jsPDF();
+
+// ========================
+// JUDUL
+// ========================
+
+doc.setFontSize(18);
+
+doc.text(
+    'LAPORAN TRANSAKSI',
+    14,
+    20
+);
+
+doc.setFontSize(10);
+
+doc.text(
+    'Al-Yasiny Mart',
+    14,
+    28
+);
+
+// ========================
+// PERIODE
+// ========================
+
+const awal =
+    document.getElementById('tanggal-awal').value || '-';
+
+const akhir =
+    document.getElementById('tanggal-akhir').value || '-';
+
+doc.text(
+    `Periode: ${awal} s/d ${akhir}`,
+    14,
+    35
+);
+
+// ========================
+// DATA TABLE
+// ========================
+
+const rows = filteredHistory.map(h => [
+
+    h.waktu || '-',
+
+    h.layanan || '-',
+
+    h.tipe || '-',
+
+    'Rp ' +
+    Number(h.nominal || 0)
+        .toLocaleString('id-ID'),
+
+    'Rp ' +
+    Number(h.admin || 0)
+        .toLocaleString('id-ID'),
+
+    h.status || 'aktif'
+]);
+
+doc.autoTable({
+
+    startY: 45,
+
+    head: [[
+        'Waktu',
+        'Layanan',
+        'Tipe',
+        'Nominal',
+        'Laba',
+        'Status'
+    ]],
+
+    body: rows
+});
+
+// ========================
+// TOTAL
+// ========================
+
+let totalNominal = 0;
+let totalLaba = 0;
+let totalBatal = 0;
+
+filteredHistory.forEach(h => {
+
+    if(h.status !== 'batal'){
+
+        totalNominal +=
+            Number(h.nominal || 0);
+
+        totalLaba +=
+            Number(h.admin || 0);
+    }
+
+    if(h.status === 'batal'){
+        totalBatal++;
+    }
+});
+
+const finalY =
+    doc.lastAutoTable.finalY + 15;
+
+doc.text(
+    `Total Transaksi : ${filteredHistory.length}`,
+    14,
+    finalY
+);
+
+doc.text(
+    `Total Nominal : Rp ${totalNominal.toLocaleString('id-ID')}`,
+    14,
+    finalY + 7
+);
+
+doc.text(
+    `Total Laba : Rp ${totalLaba.toLocaleString('id-ID')}`,
+    14,
+    finalY + 14
+);
+
+doc.text(
+    `Transaksi Batal : ${totalBatal}`,
+    14,
+    finalY + 21
+);
+
+// ========================
+// SAVE PDF
+// ========================
+
+doc.save('laporan-transaksi.pdf');
+}
+
+// ========================
+// INIT
+// ========================
+
+loadHistoryFull();
+
+</script>
+
+</body>
+</html>

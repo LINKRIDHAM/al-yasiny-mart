@@ -1,0 +1,13 @@
+[
+  {
+    "username": "bos",
+    "password": "$2b$10$n95493tQuxaFitPYAIColuKEhLJxkDQw8RxIHB1yRe1Hi1WxTiv62",
+    "role": "owner",
+    "nama": "Pemilik"
+  },
+  {
+    "username": "Riska",
+    "password": "$2b$10$PBVdF6Y/VL53vPnJKGELgOCVgUsGHAx98vu/reoB7RLb3zCD.bZiW",
+    "role": "karyawan"
+  }
+]

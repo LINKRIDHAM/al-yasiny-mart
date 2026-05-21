@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login - Al-Yasiny Mart</title>
+
+<!-- QR LIBRARY (WAJIB INI) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="/qrcode.min.js"></script>
+<script src="/tailwind.js"></script>
+<script src="/sweetalert2.all.min.js"></script>
+
+<style>
+#qr canvas {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: auto;
+}
+
+body{
+    background:#0f172a;
+    color:white;
+    font-family:sans-serif;
+}
+
+.glass{
+    background:rgba(30,41,59,0.7);
+    backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,0.1);
+}
+</style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-4">
+
+<div class="glass w-full max-w-5xl rounded-3xl p-6 md:p-10">
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+
+        <!-- ================= LEFT LOGIN ================= -->
+        <div>
+
+            <div class="mb-6">
+                <h1 class="text-3xl font-black tracking-tight">
+                    AL-YASINY <span class="text-blue-500">MART</span>
+                </h1>
+                <p class="text-xs text-slate-400 uppercase tracking-[4px] mt-2">
+                    Login Sistem
+                </p>
+            </div>
+
+            <div class="space-y-4">
+
+                <input id="username"
+                    class="w-full bg-slate-900 border border-slate-700 p-4 rounded-2xl outline-none"
+                    placeholder="Username">
+
+                <input id="password"
+                    type="password"
+                    class="w-full bg-slate-900 border border-slate-700 p-4 rounded-2xl outline-none"
+                    placeholder="Password">
+
+                <button onclick="login()"
+                    class="w-full bg-blue-600 hover:bg-blue-500 p-4 rounded-2xl font-bold">
+                    LOGIN
+                </button>
+
+            </div>
+        </div>
+
+        <!-- ================= RIGHT QR ================= -->
+        <div class="text-center">
+
+            <p class="text-xs text-slate-400 mb-4 uppercase tracking-widest">
+                Scan untuk membuka login
+            </p>
+
+            <!-- QR BOX (DIBESARIN BACKGROUNDNYA) -->
+            <div class="bg-white p-6 sm:p-8 md:p-12 rounded-3xl shadow-2xl w-fit mx-auto">
+                <div id="qr" class="flex justify-center items-center w-[220px] sm:w-[260px] md:w-[300px]"></div>
+            </div>
+
+            <p class="text-[10px] text-slate-500 mt-4">
+                QR auto mengikuti IP server
+            </p>
+
+        </div>
+
+    </div>
+</div>
+
+<script>
+
+// ================= AUTO LOGIN =================
+if(localStorage.getItem('token')){
+    window.location.href = '/';
+}
+
+// ================= LOGIN =================
+async function login(){
+
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+
+    if(!username || !password){
+        return Swal.fire('Oops','Isi username dan password','warning');
+    }
+
+    try{
+
+        const res = await fetch('/api/login',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({username,password})
+        });
+
+        const data = await res.json();
+
+        if(!res.ok){
+            throw new Error(data.message);
+        }
+
+        localStorage.setItem('token',data.token);
+        localStorage.setItem('role',data.role);
+
+        Swal.fire('Berhasil','Login sukses','success');
+
+        setTimeout(()=> window.location.href='/',1000);
+
+    }catch(err){
+        Swal.fire('Gagal',err.message,'error');
+    }
+}
+
+
+// ================= QR GENERATOR =================
+async function loadQR() {
+
+try {
+    const res = await fetch('/api/server-ip');
+    const data = await res.json();
+
+    // hanya IP + port
+    const url = data.url;
+
+    const qrContainer = document.getElementById('qr');
+    qrContainer.innerHTML = "";
+
+    new QRCode(qrContainer, {
+        text: url,
+        width: window.innerWidth < 400 ? 180 : window.innerWidth < 768 ? 220 : 260,
+        height: window.innerWidth < 400 ? 180 : window.innerWidth < 768 ? 220 : 260,
+        colorDark: "#111827",
+        colorLight: "#ffffff"
+    });
+
+} catch (err) {
+    console.log("QR ERROR:", err);
+}
+}
+
+loadQR();
+setInterval(loadQR, 10000);
+
+
+// ================= QR FLAG =================
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get('via') === 'qr') {
+    console.log("Login via QR");
+}
+
+</script>
+
+</body>
+</html>
